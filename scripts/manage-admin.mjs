@@ -48,9 +48,28 @@ const UserSchema = new mongoose.Schema(
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
 
 async function main() {
-  await mongoose.connect(MONGODB_URI);
   const args = process.argv.slice(2);
   const command = args[0];
+
+  if (!command || command === '--help' || command === '-h' || command === 'help') {
+    console.log(`
+\x1b[36mUnfiltered Security Admin CLI\x1b[0m
+==============================
+Commands:
+  npm run admin list
+  npm run admin create <username> <email> <password> [name] [role]
+  npm run admin reset-password <username-or-email> <new-password>
+  npm run admin unlock <username-or-email>
+    `);
+    process.exit(0);
+  }
+
+  try {
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+  } catch (err) {
+    console.error('\x1b[31m%s\x1b[0m', `Failed to connect to MongoDB: ${err.message}`);
+    process.exit(1);
+  }
 
   try {
     switch (command) {

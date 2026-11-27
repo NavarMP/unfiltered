@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import Poster from '@/models/Poster';
 import { executeBulkAction } from '@/lib/api/bulk-handler';
@@ -6,6 +8,11 @@ import { BulkActionRequest } from '@/types';
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
+    }
+
     const conn = await dbConnect();
     if (!conn) {
       return NextResponse.json({

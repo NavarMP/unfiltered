@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "@/i18n/routing";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShieldCheck, Lock, User, Mail, ArrowRight, AlertCircle, Check, KeyRound, Sparkles } from "lucide-react";
-import { Link } from "@/i18n/routing";
+import { ShieldCheck, Lock, User, Mail, ArrowRight, AlertCircle, Check, KeyRound } from "lucide-react";
 
 export default function FirstRunSetupPage() {
   const router = useRouter();
@@ -12,9 +12,9 @@ export default function FirstRunSetupPage() {
   const [loadingCheck, setLoadingCheck] = useState(true);
   const [setupAllowed, setSetupAllowed] = useState(false);
 
-  const [name, setName] = useState("Muhammed Navar");
-  const [username, setUsername] = useState("admin");
-  const [email, setEmail] = useState("navarmp@gmail.com");
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -90,7 +90,7 @@ export default function FirstRunSetupPage() {
 
   if (loadingCheck) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
@@ -98,18 +98,18 @@ export default function FirstRunSetupPage() {
 
   if (!setupAllowed) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="max-w-md p-10 bg-secondary/30 backdrop-blur-2xl rounded-[2.5rem] border border-white/10 text-center space-y-6">
           <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
             <Lock className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-display font-black">Setup Sealed</h2>
+          <h2 className="text-2xl font-display font-black text-foreground">Setup Sealed</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             The administrator account for this system has already been established. First-run setup is permanently closed.
           </p>
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full text-xs font-bold uppercase tracking-wider hover:scale-105 transition-transform"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full text-xs font-bold uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer"
           >
             <span>Go to Admin Login</span>
             <ArrowRight className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function FirstRunSetupPage() {
   }
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -130,7 +130,7 @@ export default function FirstRunSetupPage() {
           <div className="w-16 h-16 mx-auto rounded-3xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shadow-lg shadow-primary/20">
             <ShieldCheck className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-display font-black tracking-tight">Root Administrator Setup</h1>
+          <h1 className="text-3xl font-display font-black tracking-tight text-foreground">Root Administrator Setup</h1>
           <p className="text-xs text-muted-foreground">
             Zero hardcoded credentials. Initialize your secure database superadmin.
           </p>
@@ -148,7 +148,7 @@ export default function FirstRunSetupPage() {
             <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <Check className="w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold">Admin Initialized</h3>
+            <h3 className="text-xl font-bold text-foreground">Admin Initialized</h3>
             <p className="text-xs text-muted-foreground">Redirecting to login portal...</p>
           </div>
         ) : (
@@ -165,7 +165,8 @@ export default function FirstRunSetupPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-bold"
+                    placeholder="Administrator Name"
+                    className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-bold text-foreground"
                   />
                 </div>
               </div>
@@ -181,7 +182,8 @@ export default function FirstRunSetupPage() {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-mono font-bold"
+                    placeholder="admin"
+                    className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-mono font-bold text-foreground"
                   />
                 </div>
               </div>
@@ -198,7 +200,8 @@ export default function FirstRunSetupPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-bold"
+                  placeholder="admin@example.com"
+                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs font-bold text-foreground"
                 />
               </div>
             </div>
@@ -215,7 +218,7 @@ export default function FirstRunSetupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a strong password"
-                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs"
+                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs text-foreground"
                 />
               </div>
 
@@ -260,7 +263,7 @@ export default function FirstRunSetupPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat master password"
-                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs"
+                  className="w-full pl-10 pr-3 py-3 bg-background/50 border border-white/10 rounded-2xl text-xs text-foreground"
                 />
               </div>
             </div>
@@ -268,7 +271,7 @@ export default function FirstRunSetupPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 disabled:opacity-50 mt-4"
+              className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 disabled:opacity-50 mt-4 cursor-pointer"
             >
               <span>{submitting ? "Hashing & Initializing..." : "Create Superadmin"}</span>
               <ArrowRight className="w-4 h-4" />

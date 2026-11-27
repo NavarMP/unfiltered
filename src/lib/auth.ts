@@ -7,9 +7,17 @@ import { checkRateLimit } from '@/lib/rate-limiter';
 import { logAudit } from '@/lib/audit';
 
 // Strict NextAuth secret enforcement
-const secret = process.env.NEXTAUTH_SECRET;
+const secret =
+  process.env.NEXTAUTH_SECRET ||
+  process.env.BETTER_AUTH_SECRET ||
+  process.env.AUTH_SECRET;
+
+const isBuildTime =
+  process.env.NEXT_PHASE === 'phase-production-build' ||
+  process.env.npm_lifecycle_event === 'build';
+
 if (!secret || secret.length < 32) {
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === 'production' && !isBuildTime) {
     throw new Error('FATAL SECURITY ERROR: NEXTAUTH_SECRET must be set and at least 32 characters long in production.');
   } else {
     console.warn(
@@ -155,5 +163,5 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: secret || 'unfiltered-development-fallback-key-do-not-use-in-production',
+  secret: secret || 'temporary-build-time-secret-key-32-characters-minimum',
 };

@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, Link } from "@/i18n/routing";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Shield, Lock, User, ArrowRight, AlertCircle, Sparkles, KeyRound } from "lucide-react";
+import { Shield, Lock, User, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -45,6 +46,7 @@ export default function AdminLoginPage() {
         setError(res.error);
       } else {
         router.push("/admin");
+        router.refresh();
       }
     } catch (err: any) {
       setError("An unexpected authentication error occurred.");
@@ -54,7 +56,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -68,7 +70,7 @@ export default function AdminLoginPage() {
           <div className="w-16 h-16 mx-auto rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-lg shadow-primary/20">
             <Shield className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-display font-black tracking-tight">Admin Gate</h1>
+          <h1 className="text-3xl font-display font-black tracking-tight text-foreground">Admin Gate</h1>
           <p className="text-xs text-muted-foreground">
             Dynamic database authentication with bcrypt salted verification.
           </p>
@@ -118,7 +120,7 @@ export default function AdminLoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter username or email"
-                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium"
+                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground"
               />
             </div>
           </div>
@@ -135,7 +137,7 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium"
+                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground"
               />
             </div>
           </div>
@@ -143,7 +145,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 disabled:opacity-50"
+            className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 disabled:opacity-50 cursor-pointer"
           >
             <span>{loading ? "Verifying Hash..." : "Unlock Workstation"}</span>
             <ArrowRight className="w-4 h-4" />

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef, useTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signOut } from "next-auth/react";
-import { Link } from "@/i18n/routing";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   LayoutDashboard,
   FileText,
@@ -53,7 +54,13 @@ import FloatingBulkBar from "@/components/admin/FloatingBulkBar";
 import PosterTunerModal from "@/components/admin/PosterTunerModal";
 
 export default function AdminDashboard() {
-  const { data: session } = useSession();
+  const router = useRouter();
+  const { data: session, status } = useSession({
+    required: true,
+    onUnauthenticated() {
+      router.replace("/admin/login");
+    },
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -186,9 +193,9 @@ export default function AdminDashboard() {
     fullName: "Muhammed Navar",
     headline: "Senior Full-Stack Developer & Creative Designer",
     bio: "Architecting resilient digital platforms and contemplative software interfaces.",
-    email: "navarmp@gmail.com",
+    email: "",
     location: "Kerala, India",
-    socialLinks: { github: "https://github.com/navarmp" },
+    socialLinks: { github: "" },
     skills: [],
     milestones: [],
   });
@@ -568,8 +575,28 @@ export default function AdminDashboard() {
       badge: posterCounts.all,
     },
     { id: "ingest", label: "Universal Ingest", icon: <UploadCloud className="w-5 h-5" /> },
+    { id: "security", label: "Security & Admins", icon: <ShieldCheck className="w-5 h-5" /> },
     { id: "about", label: "Curator Profile", icon: <User className="w-5 h-5" /> },
   ];
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary animate-pulse shadow-lg shadow-primary/20">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
+          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            Verifying secure workstation access...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col lg:flex-row min-h-[88vh] bg-secondary/15 backdrop-blur-2xl rounded-[3rem] border border-white/10 overflow-hidden shadow-2xl relative">
@@ -658,21 +685,21 @@ export default function AdminDashboard() {
         {/* Auth / Profile & Logout */}
         <div className="mt-auto pt-6 border-t border-white/5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">
-              MN
+            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold uppercase">
+              {(session?.user?.name || session?.user?.email || "AD").slice(0, 2).toUpperCase()}
             </div>
             <div className="text-left">
               <div className="text-xs font-bold text-foreground">Admin Session</div>
-              <div className="text-[10px] text-muted-foreground truncate max-w-[100px]">
-                {session?.user?.email || "navarmp@gmail.com"}
+              <div className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={session?.user?.email || ""}>
+                {session?.user?.email || "Authenticated"}
               </div>
             </div>
           </div>
 
           <button
-            onClick={() => signOut({ callbackUrl: "/admin/login" })}
+            onClick={() => signOut({ callbackUrl: "/admin/login", redirect: true })}
             title="Log Out"
-            className="p-2.5 hover:bg-destructive/10 text-destructive rounded-xl transition-colors"
+            className="p-2.5 hover:bg-destructive/10 text-destructive rounded-xl transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -689,6 +716,7 @@ export default function AdminDashboard() {
               {activeTab === "articles" && "Articles Studio"}
               {activeTab === "posters" && "Posters Studio"}
               {activeTab === "ingest" && "Universal Ingestion"}
+              {activeTab === "security" && "Security & Credentials"}
               {activeTab === "about" && "Curator Profile Studio"}
             </h1>
             <p className="text-sm text-muted-foreground font-medium">
@@ -1530,6 +1558,191 @@ export default function AdminDashboard() {
                   >
                     {savingAbout ? "Saving Live Profile..." : "Save Curator Profile"}
                   </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: SECURITY & CREDENTIALS */}
+        {activeTab === "security" && (
+          <div className="space-y-8 max-w-5xl">
+            {/* Security Posture Overview Banner */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div className="p-6 bg-secondary/20 border border-white/5 rounded-3xl space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Hashing Algorithm
+                </span>
+                <div className="text-xl font-display font-black text-emerald-400">
+                  Bcrypt (Cost 12)
+                </div>
+                <div className="text-xs text-muted-foreground">Salted one-way stretching</div>
+              </div>
+
+              <div className="p-6 bg-secondary/20 border border-white/5 rounded-3xl space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Brute-Force Lockout
+                </span>
+                <div className="text-xl font-display font-black text-blue-400">
+                  5 Attempts / 15m
+                </div>
+                <div className="text-xs text-muted-foreground">Automatic account freeze</div>
+              </div>
+
+              <div className="p-6 bg-secondary/20 border border-white/5 rounded-3xl space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Endpoint Protection
+                </span>
+                <div className="text-xl font-display font-black text-purple-400">
+                  Active Rate Limiter
+                </div>
+                <div className="text-xs text-muted-foreground">Sliding window IP throttle</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Change Password Form */}
+              <div className="p-8 bg-secondary/20 rounded-3xl border border-white/5 space-y-6">
+                <div>
+                  <h3 className="text-xl font-display font-bold">Update Master Password</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Rotate your administrator password. Requires existing credentials.
+                  </p>
+                </div>
+
+                {pwdMsg && (
+                  <div
+                    className={`p-4 rounded-2xl text-xs font-bold flex items-center gap-2 ${
+                      pwdMsg.error
+                        ? "bg-destructive/10 border border-destructive/20 text-destructive"
+                        : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                    }`}
+                  >
+                    {pwdMsg.error ? <ShieldAlert className="w-4 h-4 shrink-0" /> : <Check className="w-4 h-4 shrink-0" />}
+                    <span>{pwdMsg.text}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleChangePassword} className="space-y-4 text-xs font-medium">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Enter existing password"
+                      className="w-full px-4 py-3 bg-secondary/40 border border-white/10 rounded-xl focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      New Password (min 10 chars)
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Enter new strong password"
+                      className="w-full px-4 py-3 bg-secondary/40 border border-white/10 rounded-xl focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Confirm New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder="Repeat new password"
+                      className="w-full px-4 py-3 bg-secondary/40 border border-white/10 rounded-xl focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={pwdLoading}
+                    className="w-full py-3.5 bg-primary text-primary-foreground font-black uppercase tracking-wider rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-primary/25 disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    <span>{pwdLoading ? "Hashing & Saving..." : "Save New Password"}</span>
+                  </button>
+                </form>
+              </div>
+
+              {/* Security Audit Trail */}
+              <div className="p-8 bg-secondary/20 rounded-3xl border border-white/5 space-y-6 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-display font-bold">Security Audit Log</h3>
+                    <button
+                      onClick={fetchAuditLogs}
+                      className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Refresh</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Real-time authentication events, failed attempts, and account locks.
+                  </p>
+                </div>
+
+                <div className="bg-secondary/30 rounded-2xl border border-white/5 overflow-hidden flex-1 max-h-80 overflow-y-auto divide-y divide-white/5 text-xs">
+                  {loadingLogs ? (
+                    <div className="p-8 text-center text-muted-foreground">Loading audit logs...</div>
+                  ) : auditLogs.length === 0 ? (
+                    <div className="p-8 text-center text-muted-foreground space-y-2">
+                      <ShieldCheck className="w-6 h-6 mx-auto text-emerald-400 opacity-60" />
+                      <div>No security incidents or login attempts logged yet.</div>
+                      <button
+                        onClick={fetchAuditLogs}
+                        className="text-primary underline text-xs"
+                      >
+                        Click to check logs
+                      </button>
+                    </div>
+                  ) : (
+                    auditLogs.map((log: any, idx: number) => (
+                      <div key={idx} className="p-3.5 flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                log.action === "LOGIN_SUCCESS"
+                                  ? "bg-emerald-500/10 text-emerald-400"
+                                  : log.action === "ACCOUNT_LOCKED"
+                                  ? "bg-red-500/10 text-red-400"
+                                  : "bg-amber-500/10 text-amber-400"
+                              }`}
+                            >
+                              {log.action}
+                            </span>
+                            <span className="font-mono text-muted-foreground text-[11px]">
+                              @{log.identifier}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">
+                            IP: {log.ipAddress}
+                          </div>
+                        </div>
+                        <div className="text-[10px] text-muted-foreground font-mono">
+                          {log.createdAt ? new Date(log.createdAt).toLocaleTimeString() : ""}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="text-[11px] text-muted-foreground text-center">
+                  Audit logs are immutable and stored in MongoDB.
                 </div>
               </div>
             </div>

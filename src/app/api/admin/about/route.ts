@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import AboutProfile from '@/models/AboutProfile';
 
@@ -11,7 +13,6 @@ export async function GET() {
           fullName: 'Muhammed Navar',
           headline: 'Senior Full-Stack Developer & Creative Designer',
           bio: 'Architecting resilient digital platforms and contemplative software interfaces.',
-          email: 'navarmp@gmail.com',
           location: 'Kerala, India',
           socialLinks: { github: 'https://github.com/navarmp' },
           skills: [],
@@ -38,6 +39,11 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
+    }
+
     const conn = await dbConnect();
     const body = await req.json();
 

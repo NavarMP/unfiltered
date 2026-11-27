@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import Article from '@/models/Article';
 import Poster from '@/models/Poster';
@@ -7,22 +9,27 @@ import { getStatusCounts } from '@/lib/api/query-parser';
 
 export async function GET() {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
+    }
+
     const conn = await dbConnect();
 
     if (!conn) {
       const mockStats: AdminStats = {
-        totalArticles: 14,
-        publishedArticles: 11,
-        draftArticles: 3,
+        totalArticles: 0,
+        publishedArticles: 0,
+        draftArticles: 0,
         archivedArticles: 0,
         binArticles: 0,
-        totalPosters: 8,
-        publishedPosters: 6,
-        draftPosters: 2,
+        totalPosters: 0,
+        publishedPosters: 0,
+        draftPosters: 0,
         archivedPosters: 0,
         binPosters: 0,
-        totalWords: 34200,
-        dbStatus: 'mock',
+        totalWords: 0,
+        dbStatus: 'disconnected',
       };
       return NextResponse.json(mockStats);
     }
@@ -57,21 +64,8 @@ export async function GET() {
   } catch (error: any) {
     console.error('Error fetching admin stats:', error);
     return NextResponse.json(
-      {
-        totalArticles: 0,
-        publishedArticles: 0,
-        draftArticles: 0,
-        archivedArticles: 0,
-        binArticles: 0,
-        totalPosters: 0,
-        publishedPosters: 0,
-        draftPosters: 0,
-        archivedPosters: 0,
-        binPosters: 0,
-        totalWords: 0,
-        dbStatus: 'disconnected',
-      },
-      { status: 200 }
+      { error: error?.message || 'Failed to fetch admin stats' },
+      { status: 500 }
     );
   }
 }

@@ -23,7 +23,7 @@ export function FloatingNav() {
   const navItems = [
     { name: t("home"), href: "/", icon: <Home className="w-4 h-4" /> },
     { name: t("posters"), href: "/posters", icon: <ImageIcon className="w-4 h-4" /> },
-    { name: t("essays"), href: "/essays", icon: <FileText className="w-4 h-4" /> },
+    { name: t("articles"), href: "/articles", icon: <FileText className="w-4 h-4" /> },
     { name: t("about"), href: "/about", icon: <User className="w-4 h-4" /> },
   ];
 

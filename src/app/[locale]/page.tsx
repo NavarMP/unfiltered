@@ -52,10 +52,10 @@ export default function Home() {
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
         </Link>
-        <Link href="/essays">
+        <Link href="/articles">
           <button className="group px-8 py-5 bg-secondary text-secondary-foreground border border-white/10 rounded-full font-black uppercase tracking-widest text-sm hover:bg-muted transition-all active:scale-95 flex items-center gap-3">
             <PenTool className="w-5 h-5 group-hover:-rotate-12 transition-transform" />
-            Read Essays
+            Read Articles
           </button>
         </Link>
       </motion.div>

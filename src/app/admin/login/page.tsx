@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Shield, Lock, User, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -12,39 +12,6 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [loadingStage, setLoadingStage] = useState<"connecting" | "verifying" | "handshake">("connecting");
-  const [longWaitNotice, setLongWaitNotice] = useState(false);
-
-  useEffect(() => {
-    let t1: NodeJS.Timeout;
-    let t2: NodeJS.Timeout;
-    let t3: NodeJS.Timeout;
-
-    if (loading) {
-      setLoadingStage("connecting");
-      setLongWaitNotice(false);
-
-      t1 = setTimeout(() => {
-        setLoadingStage("verifying");
-      }, 1200);
-
-      t2 = setTimeout(() => {
-        setLoadingStage("handshake");
-      }, 3500);
-
-      t3 = setTimeout(() => {
-        setLongWaitNotice(true);
-      }, 5000);
-    } else {
-      setLongWaitNotice(false);
-    }
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
-  }, [loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,23 +31,10 @@ export default function AdminLoginPage() {
         router.push("/admin");
         router.refresh();
       }
-    } catch (err: any) {
+    } catch {
       setError("An unexpected authentication error occurred.");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const getLoadingText = () => {
-    switch (loadingStage) {
-      case "connecting":
-        return "Connecting to Database...";
-      case "verifying":
-        return "Verifying Credentials...";
-      case "handshake":
-        return "Authorizing Workstation...";
-      default:
-        return "Authenticating...";
     }
   };
 
@@ -109,7 +63,7 @@ export default function AdminLoginPage() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex flex-col gap-2 text-destructive text-xs"
+            className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex flex-col gap-1.5 text-destructive text-xs"
           >
             <div className="flex items-center gap-2 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -164,7 +118,7 @@ export default function AdminLoginPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                <span>{getLoadingText()}</span>
+                <span>Authenticating...</span>
               </>
             ) : (
               <>
@@ -173,19 +127,6 @@ export default function AdminLoginPage() {
               </>
             )}
           </button>
-
-          <AnimatePresence>
-            {longWaitNotice && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="text-[11px] text-amber-500/90 text-center leading-normal"
-              >
-                Database connection taking longer than expected. Resolving cluster handshake...
-              </motion.div>
-            )}
-          </AnimatePresence>
         </form>
 
         <div className="pt-2 border-t border-white/5 text-center text-[11px] text-muted-foreground">

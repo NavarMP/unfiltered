@@ -50,16 +50,18 @@ export const authOptions: NextAuthOptions = {
         const forwarded = req?.headers?.['x-forwarded-for'];
         const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0] : '127.0.0.1').trim();
 
-        // 1. Check IP-based rate limiting (Max 5 attempts / 10 minutes) - inspect without consuming
-        const rateLimit = await isRateLimited(`login-ip-${ip}`, 5);
-        if (!rateLimit.allowed) {
-          await logAudit({
-            action: 'SECURITY_ALERT',
-            identifier,
-            ipAddress: ip,
-            metadata: { reason: 'Rate limit exceeded on login endpoint' },
-          });
-          throw new Error(`Too many failed login attempts from this IP. Please wait ${rateLimit.resetInSeconds} seconds.`);
+        // 1. Check IP-based rate limiting (Max 5 attempts / 10 minutes in production)
+        if (process.env.NODE_ENV === 'production') {
+          const rateLimit = await isRateLimited(`login-ip-${ip}`, 5);
+          if (!rateLimit.allowed) {
+            await logAudit({
+              action: 'SECURITY_ALERT',
+              identifier,
+              ipAddress: ip,
+              metadata: { reason: 'Rate limit exceeded on login endpoint' },
+            });
+            throw new Error(`Too many failed login attempts from this IP. Please wait ${rateLimit.resetInSeconds} seconds.`);
+          }
         }
 
         // 2. Connect to database with fail-fast handling
@@ -94,8 +96,8 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Invalid username or password.');
         }
 
-        // 4. Check Account Lockout
-        if (user.isLocked()) {
+        // 4. Check Account Lockout (production only)
+        if (process.env.NODE_ENV === 'production' && user.isLocked()) {
           const remainingMinutes = Math.ceil((user.lockUntil!.getTime() - Date.now()) / 60000);
           await logAudit({
             action: 'ACCOUNT_LOCKED',
@@ -125,7 +127,7 @@ export const authOptions: NextAuthOptions = {
             metadata: { attempts: user.failedLoginAttempts + 1 },
           });
 
-          if (user.failedLoginAttempts + 1 >= 5) {
+          if (process.env.NODE_ENV === 'production' && user.failedLoginAttempts + 1 >= 5) {
             throw new Error('Account temporarily locked due to 5 failed attempts. Please retry in 15 minutes.');
           }
 

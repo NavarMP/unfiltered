@@ -32,8 +32,9 @@ async function dbConnect(): Promise<typeof mongoose | null> {
   }
 
   // 1. If connection already open and ready, return it immediately
-  if (cached.conn && mongoose.connection.readyState === 1) {
-    return cached.conn;
+  if (mongoose.connection.readyState === 1) {
+    cached.conn = mongoose;
+    return mongoose;
   }
 
   // 2. If already connecting, await ongoing promise

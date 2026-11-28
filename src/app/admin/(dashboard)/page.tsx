@@ -693,7 +693,14 @@ export default function AdminDashboard() {
           </div>
 
           <button
-            onClick={() => signOut({ callbackUrl: "/admin/login", redirect: true })}
+            onClick={async () => {
+              try {
+                await signOut({ redirect: false });
+              } catch (err) {
+                console.error("Logout error:", err);
+              }
+              window.location.href = "/admin/login";
+            }}
             title="Log Out"
             className="p-2.5 hover:bg-destructive/10 text-destructive rounded-xl transition-colors cursor-pointer"
           >
@@ -838,8 +845,8 @@ export default function AdminDashboard() {
                 {
                   label: "Database Engine",
                   value: stats.dbStatus.toUpperCase(),
-                  sub: "MongoDB Atlas Cluster",
-                  color: "text-amber-400",
+                  sub: stats.dbStatus === "connected" ? "MongoDB Atlas (Online)" : "Connection Offline",
+                  color: stats.dbStatus === "connected" ? "text-emerald-400" : "text-destructive",
                 },
               ].map((stat, i) => (
                 <div

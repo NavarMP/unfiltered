@@ -100,10 +100,6 @@ export default function AdminDashboard() {
       setPwdMsg({ text: "New passwords do not match.", error: true });
       return;
     }
-    if (newPassword.length < 10) {
-      setPwdMsg({ text: "New password must be at least 10 characters.", error: true });
-      return;
-    }
     try {
       setPwdLoading(true);
       const res = await fetch("/api/admin/change-password", {

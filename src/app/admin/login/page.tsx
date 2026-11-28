@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { motion } from "framer-motion";
-import { Shield, Lock, User, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
+import { Shield, Lock, User, ArrowRight, AlertCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -13,22 +12,6 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [needsSetup, setNeedsSetup] = useState(false);
-
-  useEffect(() => {
-    async function checkSetup() {
-      try {
-        const res = await fetch("/api/admin/setup");
-        const data = await res.json();
-        if (data.setupAllowed) {
-          setNeedsSetup(true);
-        }
-      } catch (e) {
-        // Ignore check error
-      }
-    }
-    checkSetup();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,26 +58,6 @@ export default function AdminLoginPage() {
             Dynamic database authentication with bcrypt salted verification.
           </p>
         </div>
-
-        {needsSetup && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-primary/10 border border-primary/25 rounded-2xl flex items-center justify-between text-primary text-xs font-bold"
-          >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 shrink-0" />
-              <span>Initial Setup Required</span>
-            </div>
-            <Link
-              href="/admin/setup"
-              className="underline hover:text-foreground flex items-center gap-1"
-            >
-              <span>Setup Root Admin</span>
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-          </motion.div>
-        )}
 
         {error && (
           <motion.div

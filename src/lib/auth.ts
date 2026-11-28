@@ -68,6 +68,12 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Database is offline. Unable to authenticate administrator.');
         }
 
+        // Check if database is freshly deployed with 0 users
+        const totalAdmins = await User.countDocuments();
+        if (totalAdmins === 0) {
+          throw new Error("No administrators registered in MongoDB. Run 'npm run admin seed' or 'npm run admin create' in the server console.");
+        }
+
         // 3. Query User by username or email (explicitly selecting passwordHash)
         const user = await User.findOne({
           $or: [{ username: identifier }, { email: identifier }],

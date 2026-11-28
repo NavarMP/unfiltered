@@ -16,8 +16,8 @@ export default async function middleware(req: NextRequest) {
 
   // 1. Admin route protection & i18n bypass
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    // Whitelist public admin routes
-    if (pathname === '/admin/login' || pathname.startsWith('/admin/setup')) {
+    // Only /admin/login is publicly accessible without a session
+    if (pathname === '/admin/login') {
       return NextResponse.next();
     }
 

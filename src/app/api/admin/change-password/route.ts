@@ -22,13 +22,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (newPassword.length < 10) {
-      return NextResponse.json(
-        { error: 'New password must be at least 10 characters long.' },
-        { status: 400 }
-      );
-    }
-
     const conn = await dbConnect();
     if (!conn) {
       return NextResponse.json({ error: 'Database is offline' }, { status: 503 });

@@ -1,9 +1,9 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
-import dbConnect from '@/lib/mongodb';
+import dbConnect, { getDbConnectionInfo } from '@/lib/mongodb';
 import User from '@/models/User';
-import { checkRateLimit } from '@/lib/rate-limiter';
+import { isRateLimited, recordRateLimitAttempt } from '@/lib/rate-limiter';
 import { logAudit } from '@/lib/audit';
 
 // Strict NextAuth secret enforcement
@@ -50,8 +50,8 @@ export const authOptions: NextAuthOptions = {
         const forwarded = req?.headers?.['x-forwarded-for'];
         const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0] : '127.0.0.1').trim();
 
-        // 1. Check IP-based rate limiting (Max 5 attempts / 10 minutes)
-        const rateLimit = await checkRateLimit(`login-ip-${ip}`, 5, 600);
+        // 1. Check IP-based rate limiting (Max 5 attempts / 10 minutes) - inspect without consuming
+        const rateLimit = await isRateLimited(`login-ip-${ip}`, 5);
         if (!rateLimit.allowed) {
           await logAudit({
             action: 'SECURITY_ALERT',
@@ -62,10 +62,12 @@ export const authOptions: NextAuthOptions = {
           throw new Error(`Too many failed login attempts from this IP. Please wait ${rateLimit.resetInSeconds} seconds.`);
         }
 
-        // 2. Connect to database
+        // 2. Connect to database with fail-fast handling
         const conn = await dbConnect();
         if (!conn) {
-          throw new Error('Database is offline. Unable to authenticate administrator.');
+          const dbInfo = getDbConnectionInfo();
+          const detail = dbInfo.lastError?.message ? ` (${dbInfo.lastError.message})` : '';
+          throw new Error(`Database connection offline${detail}. Unable to authenticate administrator.`);
         }
 
         // Check if database is freshly deployed with 0 users
@@ -82,6 +84,7 @@ export const authOptions: NextAuthOptions = {
         // Timing Attack Mitigation: execute identical bcrypt work even if user does not exist
         if (!user) {
           await bcrypt.compare(password, DUMMY_TIMING_HASH);
+          await recordRateLimitAttempt(`login-ip-${ip}`, 600);
           await logAudit({
             action: 'LOGIN_FAILED',
             identifier,
@@ -113,6 +116,7 @@ export const authOptions: NextAuthOptions = {
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
           await user.handleFailedLogin();
+          await recordRateLimitAttempt(`login-ip-${ip}`, 600);
           await logAudit({
             action: 'LOGIN_FAILED',
             identifier,

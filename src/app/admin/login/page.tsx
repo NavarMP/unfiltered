@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Shield, Lock, User, ArrowRight, AlertCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Shield, Lock, User, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -12,6 +12,39 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState<"connecting" | "verifying" | "handshake">("connecting");
+  const [longWaitNotice, setLongWaitNotice] = useState(false);
+
+  useEffect(() => {
+    let t1: NodeJS.Timeout;
+    let t2: NodeJS.Timeout;
+    let t3: NodeJS.Timeout;
+
+    if (loading) {
+      setLoadingStage("connecting");
+      setLongWaitNotice(false);
+
+      t1 = setTimeout(() => {
+        setLoadingStage("verifying");
+      }, 1200);
+
+      t2 = setTimeout(() => {
+        setLoadingStage("handshake");
+      }, 3500);
+
+      t3 = setTimeout(() => {
+        setLongWaitNotice(true);
+      }, 5000);
+    } else {
+      setLongWaitNotice(false);
+    }
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +68,19 @@ export default function AdminLoginPage() {
       setError("An unexpected authentication error occurred.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getLoadingText = () => {
+    switch (loadingStage) {
+      case "connecting":
+        return "Connecting to Database...";
+      case "verifying":
+        return "Verifying Credentials...";
+      case "handshake":
+        return "Authorizing Workstation...";
+      default:
+        return "Authenticating...";
     }
   };
 
@@ -63,10 +109,13 @@ export default function AdminLoginPage() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-center gap-3 text-destructive text-xs"
+            className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex flex-col gap-2 text-destructive text-xs"
           >
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            <div className="flex items-center gap-2 font-bold">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>Authentication Notice</span>
+            </div>
+            <p className="leading-relaxed opacity-90">{error}</p>
           </motion.div>
         )}
 
@@ -80,10 +129,11 @@ export default function AdminLoginPage() {
               <input
                 type="text"
                 required
+                disabled={loading}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter username or email"
-                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground"
+                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground disabled:opacity-50"
               />
             </div>
           </div>
@@ -97,10 +147,11 @@ export default function AdminLoginPage() {
               <input
                 type="password"
                 required
+                disabled={loading}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground"
+                className="w-full pl-11 pr-4 py-3.5 bg-background/50 border border-white/10 rounded-2xl text-xs focus:outline-none focus:border-primary transition-colors font-medium text-foreground disabled:opacity-50"
               />
             </div>
           </div>
@@ -110,9 +161,31 @@ export default function AdminLoginPage() {
             disabled={loading}
             className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 disabled:opacity-50 cursor-pointer"
           >
-            <span>{loading ? "Verifying Hash..." : "Unlock Workstation"}</span>
-            <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>{getLoadingText()}</span>
+              </>
+            ) : (
+              <>
+                <span>Unlock Workstation</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
+
+          <AnimatePresence>
+            {longWaitNotice && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="text-[11px] text-amber-500/90 text-center leading-normal"
+              >
+                Database connection taking longer than expected. Resolving cluster handshake...
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
 
         <div className="pt-2 border-t border-white/5 text-center text-[11px] text-muted-foreground">
